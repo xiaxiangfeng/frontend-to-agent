@@ -9,5 +9,6 @@
 3. [保存会话，让 A 和 B 各自续聊](./03-persist-conversations.md)
 4. [设计可维护的 System Prompt](./04-maintainable-system-prompt.md)
 5. [组织、选择和压缩上下文](./05-build-context.md)
+6. [管理上下文窗口、成本与模型错误](./06-stream-model-replies.md)
 
 新章节必须从 [_chapter-template.md](./_chapter-template.md) 开始，并通过 `pnpm chapter:check -- <章节编号>` 验收。

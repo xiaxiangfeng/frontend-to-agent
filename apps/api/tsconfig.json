@@ -6,6 +6,7 @@
     "rootDir": "src",
     "outDir": "dist",
     "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
     "sourceMap": true
   },
   "include": ["src/**/*.ts"],

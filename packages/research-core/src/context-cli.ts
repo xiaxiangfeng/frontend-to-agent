@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 import { assembleContext, buildContext } from './context-builder.ts'
-import { contextItems, contextQuestions } from './context-fixture.ts'
+import { contextItems, contextQuestions, contextSystemPrompt } from './context-fixture.ts'
 import { reviewRequest } from './review-fixture.ts'
 
 try {
@@ -10,7 +10,7 @@ try {
   const maxInputBytes = Number(values['max-input-bytes'])
   const comparisons = contextQuestions.map(({ topic, question, requiredIds }) => {
     const input = {
-      systemPrompt: '你是技术研究助手。根据提供的资料回答当前问题，标明出处。',
+      systemPrompt: contextSystemPrompt,
       goal: reviewRequest.goal,
       question
     }

@@ -29,7 +29,8 @@ export default defineConfig({
             { text: '第 2 章：用 TypeScript 调用千问 API', link: '/tutorials/02-call-qwen-with-typescript' },
             { text: '第 3 章：保存会话，让 A 和 B 各自续聊', link: '/tutorials/03-persist-conversations' },
             { text: '第 4 章：设计可维护的 System Prompt', link: '/tutorials/04-maintainable-system-prompt' },
-            { text: '第 5 章：组织、选择和压缩上下文', link: '/tutorials/05-build-context' }
+            { text: '第 5 章：组织、选择和压缩上下文', link: '/tutorials/05-build-context' },
+            { text: '第 6 章：管理上下文窗口、成本与模型错误', link: '/tutorials/06-stream-model-replies' }
           ]
         }
       ],

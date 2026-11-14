@@ -2,7 +2,7 @@
 
 面向前端开发者的中文 Agent 工程实战教程。使用 TypeScript、Vue 3 与 Fastify，边学习 Agent 核心能力，边完成一个可验证的 AI 技术研究助手。
 
-> **持续更新中**。已完成工程基线、本地教程站和前五章。可以调用千问、保存多轮会话、生成评审计划，并按当前问题选择要交给模型的资料。
+> **持续更新中**。已完成工程基线、本地教程站和前六章。可以调用千问、保存多轮会话、生成评审计划、按问题选择资料，并接收流式回复。
 
 ## 适合谁
 
@@ -33,7 +33,7 @@
 - [x] 第 3 章：保存会话，让 A 和 B 各自续聊
 - [x] 第 4 章：设计可维护的 System Prompt
 - [x] 第 5 章：组织、选择和压缩上下文
-- [ ] 模型运行时、Prompt 与 Context Engineering
+- [x] 第 6 章：管理上下文窗口、成本与模型错误
 - [ ] Function Calling、工具治理与 MCP
 - [ ] RAG、知识库与 Memory
 - [ ] Workflow、Checkpoint 与 Human-in-the-loop
@@ -94,7 +94,8 @@ pnpm docs:dev
 5. 跟着 [第 3 章](./docs/tutorials/03-persist-conversations.md) 启动会话 API，验证用户隔离和重启续聊。
 6. 运行 `pnpm research:plan`，生成包含来源和完成条件的开源项目评审计划。 [第 4 章](./docs/tutorials/04-maintainable-system-prompt.md)
 7. 运行 `pnpm research:context`，对照同一个评审问题的全量输入和按需输入。 [第 5 章](./docs/tutorials/05-build-context.md)
-8. 遇到概念问题时查阅 [原理解释](./docs/explanations/README.md) 和 [参考资料](./docs/reference/README.md)。
+8. 运行 `pnpm research:answer`，观察逐段返回的回复和结束状态。 [第 6 章](./docs/tutorials/06-stream-model-replies.md)
+9. 遇到概念问题时查阅 [原理解释](./docs/explanations/README.md) 和 [参考资料](./docs/reference/README.md)。
 
 ## 仓库结构
 
@@ -115,7 +116,7 @@ docs/                  教程、指南、解释和参考资料
 
 ## API Key 与费用
 
-前 5 章的默认练习无需 API Key，费用为 ¥0。第 2 章通过 `pnpm model:ask --live "你的问题"` 调用千问。第 3 章通过 `CHAT_MODEL_MODE=qwen` 开启会话 API 的在线模式。第 4 章通过 `pnpm research:plan --live` 生成在线计划。
+前 6 章的默认练习无需 API Key，费用为 ¥0。第 2 章通过 `pnpm model:ask --live "你的问题"` 调用千问。第 3 章通过 `CHAT_MODEL_MODE=qwen` 开启会话 API 的在线模式。第 4 章通过 `pnpm research:plan --live` 生成在线计划。第 6 章通过 `pnpm research:answer --live` 查看流式回复。
 
 - 不要提交 `.env`、API Key、访问令牌或私有文档。
 - 默认测试使用 fixture，不应产生模型费用。

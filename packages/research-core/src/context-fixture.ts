@@ -1,5 +1,7 @@
 import type { ContextItem } from './context-builder.ts'
 
+export const contextSystemPrompt = '你是技术研究助手。根据提供的资料回答当前问题，标明出处。'
+
 export const contextQuestions = [
   {
     topic: 'import',
@@ -11,7 +13,7 @@ export const contextQuestions = [
     question: '项目 A 和 B 怎么在回答里标明资料出处？',
     requiredIds: ['read-document', 'read-citation-example', 'a-citation', 'b-citation']
   }
-]
+] as const
 
 export const contextItems: readonly ContextItem[] = [
   {
