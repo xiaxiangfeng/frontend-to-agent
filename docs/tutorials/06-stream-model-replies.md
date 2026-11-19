@@ -14,7 +14,7 @@
 {"type":"complete","finishReason":"stop","usage":{"inputTokens":420,"outputTokens":60,"totalTokens":480}}
 ```
 
-每收到一条 `delta`，终端就输出这段新增文字。最后的 `complete` 表示一份回答已经收完，`usage` 记录本次输入和输出用量。这次的 420 和 60 都是模拟数字。
+这是同一次请求的回复。两条 `delta` 分别带来项目 A 和项目 B 的文字，前端可以把 `text` 依次追加到同一条回答。最后的 `complete` 表示回答已经收完，`usage` 记录本次输入和输出用量。这次的 420 和 60 都是模拟数字。
 
 ```sh
 pnpm research:answer --scenario interrupted
@@ -56,12 +56,20 @@ pnpm exec vitest run packages/model-runtime/test/qwen-stream.test.ts
 
 ### 1. 按事件读取流式回复
 
-应用把 `messages` 发到百炼兼容 Chat 接口，设置 `stream: true`，并用 `stream_options.include_usage` 请求用量。服务用 SSE（Server-Sent Events）在同一个 HTTP 响应里陆续发送文字和状态。`readEventData` 把网络收到的字节解成文本，按空行分隔事件，再把每个事件的 `data:` 内容交给适配器解析。一个中文字符或一个事件可能被分在多次读取里，所以程序会保留还没读完的内容。 [百炼兼容 Chat 接口](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions) · [SSE 格式](https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation)
+调用百炼兼容 Chat 接口时，应用传入 `messages`，设置 `stream: true`，并用 `stream_options.include_usage` 请求用量。接口通过 SSE（Server-Sent Events）在同一个 HTTP 响应里陆续发送文字和状态。下表用离线数据模拟千问的原始响应。终端里的 `type: "delta"` 和 `type: "complete"` 都是 Node 程序根据这些数据发出的应用事件。 [百炼兼容 Chat 接口](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions)
+
+| 千问接口格式的原始数据（离线模拟） | Node 读到后怎么处理 |
+| --- | --- |
+| 第一条的 `choices[0].delta.content` 是「项目 A 支持 Markdown 和 PDF（a-readme / 文档导入）。」 | 发出 `type: "delta"`，把 A 的这段文字放进 `text`。 |
+| 第二条的 `choices[0].delta.content` 是「项目 B 支持 Markdown 和纯文本（b-readme / 添加资料）。」 | 再发出一条 `type: "delta"`，把 B 的这段文字放进 `text`。 |
+| `choices[0].finish_reason` 是 `stop` | 记下正常结束原因，继续读取。 |
+| `usage` 包含输入、输出和总 Token 数 | 转成 `inputTokens`、`outputTokens` 和 `totalTokens`，留到结束时一起发出。 |
+| `data: [DONE]` | 确认前面收到过正文和 `stop`，发出 `type: "complete"`，附上 `finishReason` 和 `usage`。若没有可用的用量，`usage` 为 `null`。 |
+
+`readEventData` 把网络收到的字节解成文本，按空行分隔事件，再把每个事件的 `data:` 内容交给适配器解析。一个中文字符或一个事件可能被分在多次读取里，所以程序会保留还没读完的内容。 [SSE 格式](https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation)
 
 <details>
 <summary>展开离线练习的流式响应</summary>
-
-离线模拟会依次返回下面这些事件。`delta.content` 是新增文字，最后两条事件分别给出用量和结束标记。
 
 ```text
 data: {"choices":[{"delta":{"content":"项目 A 支持 Markdown 和 PDF（a-readme / 文档导入）。"}}]}
@@ -77,13 +85,11 @@ data: [DONE]
 
 </details>
 
-流式适配器把百炼字段转换为应用能直接消费的事件。
+#### 只收到 A 的文字就断开
 
-| 应用收到 | 什么时候发出 | 调用方怎么处理 |
-| --- | --- | --- |
-| `delta` | 收到 `delta.content` 里的新增文字 | 追加到当前回答。 |
-| `complete` | 收到正文、正常结束原因 `stop` 和 `[DONE]` | 把回答标为完成。若服务没有给出可用的用量，`usage` 为 `null`。 |
-| `error` | 请求失败、回复达到输出上限，或连接在 `[DONE]` 前关闭 | 标出错误，已有文字作为未完成的回复。 |
+在 `--scenario interrupted` 练习里，模拟服务发完 A 的那条数据就关闭响应。Node 照常发出 A 的 `delta`。它用 `receivedDone` 记录是否已经读到 `[DONE]`，初始值是 `false`，读到结束标记才改成 `true`。
+
+流结束时，`receivedDone` 仍是 `false`，所以 Node 发出 `type: "error"`，错误码是 `interrupted`。收到 `stop` 后、收到 `[DONE]` 前断开也会走到这一步。前端可以保留已经显示的 A 段文字，把整条回答标为未完成。
 
 ```sh
 git restore --source=chapter-06-end --worktree -- packages/model-runtime/src/index.ts packages/model-runtime/src/sse.ts apps/api/tsconfig.json packages/persistence/tsconfig.json
@@ -154,7 +160,7 @@ pnpm research:answer --live --max-output-tokens 256
 必需上下文超出输入预算（需要 873 字节，上限 300 字节）。
 ```
 
-可以恢复到默认的 1300 字节，再用 `pnpm research:context --messages` 看看这个问题一定要带哪些段落。回复里有文字但程序报告 `interrupted` 时，调用方要用最后的事件判断状态。连接关闭本身只表示本次读取结束。
+可以恢复到默认的 1300 字节，再用 `pnpm research:context --messages` 看看这个问题一定要带哪些段落。
 
 ## 最终验收
 
